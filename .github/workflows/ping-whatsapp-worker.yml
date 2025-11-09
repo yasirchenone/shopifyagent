@@ -1,0 +1,28 @@
+name: Ping WhatsApp Worker
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call WhatsApp worker endpoint
+        env:
+          WORKER_URL: ${{ secrets.WHATSAPP_WORKER_URL }}
+          WORKER_SECRET: ${{ secrets.WHATSAPP_JOB_SECRET }}
+        run: |
+          if [ -z "$WORKER_URL" ]; then
+            echo "WORKER_URL is not set" >&2
+            exit 1
+          fi
+
+          AUTH_HEADER=""
+          if [ -n "$WORKER_SECRET" ]; then
+            AUTH_HEADER="-H 'Authorization: Bearer ${WORKER_SECRET}'"
+          fi
+
+          # shellcheck disable=SC2086
+          curl -f -X POST "$WORKER_URL" $AUTH_HEADER || exit 1

@@ -1,0 +1,139 @@
+{% comment %}
+  WhatsApp Floating Button
+  Sticky button that follows user as they scroll
+{% endcomment %}
+
+<style>
+  .whatsapp-floating-button {
+    position: fixed;
+    bottom: {{ block.settings.bottom_position }}px;
+    {{ block.settings.horizontal_position }}: {{ block.settings.side_position }}px;
+    z-index: 9997;
+    animation: pulse 2s infinite;
+  }
+  
+  .whatsapp-floating-button a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: {{ block.settings.button_color }};
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .whatsapp-floating-button a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.5);
+  }
+  
+  .whatsapp-floating-button-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+  
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .whatsapp-floating-button a {
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+    
+    .whatsapp-floating-button-text {
+      display: {{ block.settings.hide_text_mobile }};
+    }
+  }
+</style>
+
+<div class="whatsapp-floating-button">
+  <a href="/apps/contact">
+    <span class="whatsapp-floating-button-icon">📱</span>
+    <span class="whatsapp-floating-button-text">{{ block.settings.button_text }}</span>
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "WhatsApp Floating Button",
+  "target": "body",
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "WhatsApp Updates"
+    },
+    {
+      "type": "select",
+      "id": "horizontal_position",
+      "label": "Horizontal Position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "side_position",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Side Distance",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "bottom_position",
+      "min": 10,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Bottom Distance",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button Color",
+      "default": "#25D366"
+    },
+    {
+      "type": "select",
+      "id": "hide_text_mobile",
+      "label": "Text on Mobile",
+      "options": [
+        {
+          "value": "inline",
+          "label": "Show"
+        },
+        {
+          "value": "none",
+          "label": "Hide"
+        }
+      ],
+      "default": "none"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,213 @@
+{% comment %}
+  WhatsApp Opt-in Popup
+  Appears after delay or on exit intent
+{% endcomment %}
+
+<style>
+  .whatsapp-popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+    animation: fadeIn 0.3s;
+  }
+  
+  .whatsapp-popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+    max-width: 400px;
+    width: 90%;
+    animation: slideUp 0.3s;
+  }
+  
+  .whatsapp-popup.show,
+  .whatsapp-popup-overlay.show {
+    display: block;
+  }
+  
+  .whatsapp-popup-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+    line-height: 1;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -40%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+</style>
+
+<div class="whatsapp-popup-overlay" id="whatsapp-popup-overlay"></div>
+
+<div class="whatsapp-popup" id="whatsapp-popup">
+  <button class="whatsapp-popup-close" onclick="closeWhatsAppPopup()">&times;</button>
+  
+  <div style="text-align: center;">
+    <div style="font-size: 48px; margin-bottom: 16px;">📱</div>
+    
+    <h2 style="margin: 0 0 12px; font-size: 24px; color: #1a1a1a;">
+      {{ block.settings.popup_heading }}
+    </h2>
+    
+    <p style="margin: 0 0 20px; font-size: 16px; color: #4a4a4a; line-height: 1.5;">
+      {{ block.settings.popup_description }}
+    </p>
+    
+    <a 
+      href="/apps/contact" 
+      style="
+        display: inline-block;
+        padding: 14px 28px;
+        background: #25D366;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 12px;
+      "
+    >
+      {{ block.settings.popup_button_text }}
+    </a>
+    
+    <div>
+      <button 
+        onclick="closeWhatsAppPopup()" 
+        style="
+          background: none;
+          border: none;
+          color: #999;
+          font-size: 14px;
+          cursor: pointer;
+          text-decoration: underline;
+        "
+      >
+        Maybe later
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'whatsapp_popup_dismissed';
+    const DELAY = {{ block.settings.delay_seconds }} * 1000;
+    
+    function showWhatsAppPopup() {
+      // Check if already dismissed
+      if (sessionStorage.getItem(STORAGE_KEY)) {
+        return;
+      }
+      
+      document.getElementById('whatsapp-popup').classList.add('show');
+      document.getElementById('whatsapp-popup-overlay').classList.add('show');
+    }
+    
+    window.closeWhatsAppPopup = function() {
+      document.getElementById('whatsapp-popup').classList.remove('show');
+      document.getElementById('whatsapp-popup-overlay').classList.remove('show');
+      sessionStorage.setItem(STORAGE_KEY, 'true');
+    };
+    
+    // Show after delay
+    {% if block.settings.trigger_type == 'delay' %}
+      setTimeout(showWhatsAppPopup, DELAY);
+    {% endif %}
+    
+    // Show on exit intent
+    {% if block.settings.trigger_type == 'exit' %}
+      let exitIntentTriggered = false;
+      document.addEventListener('mouseleave', function(e) {
+        if (e.clientY < 0 && !exitIntentTriggered) {
+          exitIntentTriggered = true;
+          showWhatsAppPopup();
+        }
+      });
+    {% endif %}
+    
+    // Close on overlay click
+    document.getElementById('whatsapp-popup-overlay').addEventListener('click', closeWhatsAppPopup);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "WhatsApp Popup",
+  "target": "body",
+  "settings": [
+    {
+      "type": "text",
+      "id": "popup_heading",
+      "label": "Popup Heading",
+      "default": "Stay Updated!"
+    },
+    {
+      "type": "textarea",
+      "id": "popup_description",
+      "label": "Popup Description",
+      "default": "Get instant order updates on WhatsApp. Never miss a delivery notification!"
+    },
+    {
+      "type": "text",
+      "id": "popup_button_text",
+      "label": "Button Text",
+      "default": "Enable WhatsApp Updates"
+    },
+    {
+      "type": "select",
+      "id": "trigger_type",
+      "label": "Trigger Type",
+      "options": [
+        {
+          "value": "delay",
+          "label": "After Delay"
+        },
+        {
+          "value": "exit",
+          "label": "Exit Intent"
+        }
+      ],
+      "default": "delay"
+    },
+    {
+      "type": "range",
+      "id": "delay_seconds",
+      "min": 3,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "label": "Delay (seconds)",
+      "default": 5
+    }
+  ]
+}
+{% endschema %}
